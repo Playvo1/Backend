@@ -71,19 +71,11 @@ class OwnerBookingController extends Controller
                 if (ctype_digit($search)) {
                     $q->where('id', (int) $search)
                         ->orWhereHas('captain', function ($playerQuery) use ($search) {
-                            $playerQuery->where(
-                                'name',
-                                'like',
-                                "%{$search}%"
-                            );
+                            $playerQuery->whereLike('name', "%{$search}%");
                         });
                 } else {
                     $q->whereHas('captain', function ($playerQuery) use ($search) {
-                        $playerQuery->where(
-                            'name',
-                            'like',
-                            "%{$search}%"
-                        );
+                        $playerQuery->whereLike('name', "%{$search}%");
                     });
                 }
             });

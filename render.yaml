@@ -23,9 +23,9 @@ services:
       - key: LOG_LEVEL
         value: info
 
-      # Database: Aiven for MySQL (SSL required; CA uploaded as the secret file ca.pem)
+      # Database: Aiven for PostgreSQL (free plan, SSL required)
       - key: DB_CONNECTION
-        value: mysql
+        value: pgsql
       - key: DB_HOST
         sync: false
       - key: DB_PORT
@@ -36,8 +36,8 @@ services:
         value: avnadmin
       - key: DB_PASSWORD
         sync: false
-      - key: MYSQL_ATTR_SSL_CA
-        value: /etc/secrets/ca.pem
+      - key: DB_SSLMODE
+        value: require
 
       - key: SESSION_DRIVER
         value: database
