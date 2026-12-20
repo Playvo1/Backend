@@ -72,8 +72,8 @@ class VenueController extends Controller
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
-                $q->where('name_ar', 'like', "%{$search}%")
-                    ->orWhere('name_en', 'like', "%{$search}%");
+                $q->whereLike('name_ar', "%{$search}%")
+                    ->orWhereLike('name_en', "%{$search}%");
             });
         }
 

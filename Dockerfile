@@ -13,8 +13,8 @@ RUN npm run build
 FROM php:8.2-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libzip-dev libicu-dev unzip \
-    && docker-php-ext-install pdo_mysql zip intl bcmath opcache \
+    && apt-get install -y --no-install-recommends libzip-dev libicu-dev libpq-dev unzip \
+    && docker-php-ext-install pdo_mysql pdo_pgsql zip intl bcmath opcache \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 

@@ -64,12 +64,14 @@ class AdminVenueController extends Controller
             ->latest('id');
 
         if (filled($validated['search'] ?? null)) {
-            // "!" escapes LIKE wildcards the same way on MySQL and SQLite.
+            // "!" escapes LIKE wildcards the same way on MySQL, PostgreSQL and SQLite.
             $term = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $validated['search']).'%';
+            // Case-insensitive everywhere: PostgreSQL's LIKE is case-sensitive, so it uses ILIKE.
+            $like = $query->getConnection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
 
-            $query->where(function ($q) use ($term) {
+            $query->where(function ($q) use ($term, $like) {
                 foreach (['name_ar', 'name_en', 'address_ar', 'address_en', 'area_ar', 'area_en'] as $column) {
-                    $q->orWhereRaw("{$column} LIKE ? ESCAPE '!'", [$term]);
+                    $q->orWhereRaw("{$column} {$like} ? ESCAPE '!'", [$term]);
                 }
             });
         }

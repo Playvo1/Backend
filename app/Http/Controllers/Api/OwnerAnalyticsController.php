@@ -244,7 +244,7 @@ class OwnerAnalyticsController extends Controller
      */
     private function bookingRows(Venue $venue, CarbonImmutable $from, CarbonImmutable $to): Collection
     {
-        $hour = 'SUBSTR(time_slots.start_time, 1, 2)';
+        $hour = $this->hourSql('time_slots.start_time');
         [$confirmed, $pending, $cancelled] = ['confirmed', 'pending_payment', 'cancelled'];
 
         return DB::table('bookings')
@@ -273,11 +273,22 @@ class OwnerAnalyticsController extends Controller
     }
 
     /**
+     * SQL for the two-digit start hour ("08") of a TIME column. PostgreSQL has no SUBSTR on
+     * TIME values, so the column is formatted there; MySQL and SQLite read it as text.
+     */
+    private function hourSql(string $column): string
+    {
+        return DB::connection()->getDriverName() === 'pgsql'
+            ? "TO_CHAR({$column}, 'HH24')"
+            : "SUBSTR({$column}, 1, 2)";
+    }
+
+    /**
      * Slot counts grouped by start hour and status. Each row: hour (HH:00), status, total.
      */
     private function slotRows(Venue $venue, CarbonImmutable $from, CarbonImmutable $to): Collection
     {
-        $hour = 'SUBSTR(start_time, 1, 2)';
+        $hour = $this->hourSql('start_time');
 
         return DB::table('time_slots')
             ->where('venue_id', $venue->id)

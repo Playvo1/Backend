@@ -421,9 +421,12 @@ class VenueSearchTool
 
     private function whereArea(Builder $query, string $pattern, string $table): Builder
     {
-        return $query->where(function (Builder $q) use ($pattern, $table) {
+        // Case-insensitive everywhere: PostgreSQL's LIKE is case-sensitive, so it uses ILIKE.
+        $like = $query->getConnection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+
+        return $query->where(function (Builder $q) use ($pattern, $table, $like) {
             foreach (['area_ar', 'area_en', 'address_ar', 'address_en'] as $column) {
-                $q->orWhereRaw("{$table}.{$column} LIKE ? ESCAPE '!'", [$pattern]);
+                $q->orWhereRaw("{$table}.{$column} {$like} ? ESCAPE '!'", [$pattern]);
             }
         });
     }
